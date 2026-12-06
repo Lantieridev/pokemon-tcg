@@ -1,4 +1,14 @@
-# Pokémon TCG - Documentación Técnica y Arquitectura
+<p align="center">
+  <img src="docs/images/cover.png" alt="Pokémon TCG: three cards fanned out over a deep blue ground" width="100%">
+</p>
+
+<p align="center"><b>Documentación técnica y arquitectura</b></p>
+
+<p align="center">
+  <a href="#directorio-de-documentación">Directorio de Documentación</a>
+</p>
+
+---
 
 > [!NOTE]
 > Este proyecto arrancó como un TPI grupal (Trabajo Práctico Integrador) de la carrera de UTN FRC. Se mantiene en este repo personal como parte del portfolio.
