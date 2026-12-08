@@ -146,4 +146,30 @@ class DeckAssistantServiceTest {
             assertEquals(60, total, "Deck for theme " + theme + " must have exactly 60 cards");
         }
     }
+
+    @Test
+    void autocomplete_detectsDominantTypeFromCardRepositoryForNonXy1Cards() {
+        var cardRepository = mock(ar.edu.utn.frc.tup.piii.persistence.repository.CardRepository.class);
+        var cardMapper = mock(ar.edu.utn.frc.tup.piii.persistence.mapper.CardMapper.class);
+        var entity = mock(ar.edu.utn.frc.tup.piii.persistence.entity.CardEntity.class);
+        var firePokemon = mock(ar.edu.utn.frc.tup.piii.engine.model.PokemonCard.class);
+
+        org.mockito.Mockito.when(firePokemon.getPokemonType())
+                .thenReturn(ar.edu.utn.frc.tup.piii.engine.model.PokemonType.FIRE);
+        org.mockito.Mockito.when(cardRepository.findAllById(List.of("base1-4")))
+                .thenReturn(List.of(entity));
+        org.mockito.Mockito.when(cardMapper.map(entity)).thenReturn(firePokemon);
+
+        DeckAssistantService repoService = new DeckAssistantService(
+                mock(DeckTemplateService.class), cardRepository, cardMapper, new java.util.Random(42));
+
+        List<DeckCardRequestDTO> currentCards = List.of(
+                new DeckCardRequestDTO("base1-4", 50)
+        );
+
+        List<DeckCardRequestDTO> result = repoService.autocomplete(currentCards);
+
+        assertTrue(result.stream().anyMatch(c -> c.cardId().equals("xy1-133") && c.quantity() == 10),
+                "Expected Fire energy (xy1-133) to be added for non-xy1 Fire card, got: " + result);
+    }
 }
