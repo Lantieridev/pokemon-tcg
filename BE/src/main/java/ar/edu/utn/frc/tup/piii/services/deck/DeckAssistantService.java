@@ -112,10 +112,8 @@ public class DeckAssistantService {
             return currentCards;
         }
 
-        // TODO: Refactor to check card supertype/subtype from API instead of hardcoded strings
-        // Find dominant type based on templates
-        boolean hasFire = currentCards.stream().anyMatch(c -> c.cardId().contains("xy1-14") || c.cardId().contains("xy1-15") || c.cardId().contains("xy1-16"));
-        boolean hasWater = currentCards.stream().anyMatch(c -> c.cardId().contains("xy1-35") || c.cardId().contains("xy1-36"));
+        boolean hasFire = hasCardOfType(currentCards, ar.edu.utn.frc.tup.piii.engine.model.PokemonType.FIRE);
+        boolean hasWater = hasCardOfType(currentCards, ar.edu.utn.frc.tup.piii.engine.model.PokemonType.WATER);
 
         int missing = DECK_SIZE - currentSize;
 
@@ -137,6 +135,42 @@ public class DeckAssistantService {
         addOrUpdateCard(result, energyId, missing);
 
         return result;
+    }
+
+    private boolean hasCardOfType(List<DeckCardRequestDTO> currentCards,
+                                  ar.edu.utn.frc.tup.piii.engine.model.PokemonType targetType) {
+        if (currentCards.isEmpty()) {
+            return false;
+        }
+        if (cardRepository == null || cardMapper == null) {
+            return hasLegacyCardOfType(currentCards, targetType);
+        }
+        List<String> cardIds = currentCards.stream()
+                .map(DeckCardRequestDTO::cardId)
+                .distinct()
+                .toList();
+        return cardRepository.findAllById(cardIds).stream()
+                .map(cardMapper::map)
+                .anyMatch(card -> matchesCardType(card, targetType));
+    }
+
+    private boolean hasLegacyCardOfType(List<DeckCardRequestDTO> currentCards,
+                                        ar.edu.utn.frc.tup.piii.engine.model.PokemonType targetType) {
+        if (targetType == ar.edu.utn.frc.tup.piii.engine.model.PokemonType.FIRE) {
+            return currentCards.stream().anyMatch(c ->
+                    c.cardId().contains("xy1-14") || c.cardId().contains("xy1-15") || c.cardId().contains("xy1-16"));
+        }
+        return targetType == ar.edu.utn.frc.tup.piii.engine.model.PokemonType.WATER
+                && currentCards.stream().anyMatch(c ->
+                        c.cardId().contains("xy1-35") || c.cardId().contains("xy1-36"));
+    }
+
+    private boolean matchesCardType(Card card, ar.edu.utn.frc.tup.piii.engine.model.PokemonType targetType) {
+        if (card instanceof PokemonCard pc) {
+            return pc.getPokemonType() == targetType;
+        }
+        return card instanceof ar.edu.utn.frc.tup.piii.engine.model.EnergyCard ec
+                && ec.getEnergyType() == targetType;
     }
 
     private void addOrUpdateCard(List<DeckCardRequestDTO> cards, String cardId, int amount) {
