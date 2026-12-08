@@ -276,10 +276,36 @@ class AttackEffectResolverTest {
     }
 
     @Test
-    void shouldResolveMoveEnergyTypeAndBeNoOp() {
+    void shouldMoveEnergyFromAttackerToBenchedPokemon() {
         assertEquals(AttackEffectType.MOVE_ENERGY, resolver.resolveType("move_energy"));
-        final AttackContext ctx = buildCtx("move_energy");
-        resolver.apply(ctx); // FR-TODO: no-op, must not throw
+
+        final PlayerRuntime attackerRuntime = mock(PlayerRuntime.class);
+        final Bench attackerBench = mock(Bench.class);
+        final BattlePokemonState activeAttacker = mock(BattlePokemonState.class);
+        final BattlePokemonState benchPokemon = mock(BattlePokemonState.class);
+        final ar.edu.utn.frc.tup.piii.engine.model.EnergyCard fireEnergy =
+                mock(ar.edu.utn.frc.tup.piii.engine.model.EnergyCard.class);
+
+        org.mockito.Mockito.when(attackerRuntime.getBench()).thenReturn(attackerBench);
+        org.mockito.Mockito.when(attackerBench.getAll()).thenReturn(List.of(benchPokemon));
+        org.mockito.Mockito.when(activeAttacker.getAttachedEnergyCards()).thenReturn(List.of(fireEnergy));
+
+        final AttackContext ctx = new AttackContext.Builder(
+                activeAttacker,
+                mock(BattlePokemonState.class),
+                BASIC_ATTACK,
+                mock(StatusEffectManager.class),
+                mock(StatusEffectManager.class),
+                mock(KnockoutHandler.class),
+                mock(ar.edu.utn.frc.tup.piii.engine.model.CoinFlipper.class))
+                .effectText("move_energy")
+                .attackerRuntime(attackerRuntime)
+                .build();
+
+        resolver.apply(ctx);
+
+        org.mockito.Mockito.verify(activeAttacker).removeEnergies(1);
+        org.mockito.Mockito.verify(benchPokemon).attachEnergy(fireEnergy);
     }
 
     @Test

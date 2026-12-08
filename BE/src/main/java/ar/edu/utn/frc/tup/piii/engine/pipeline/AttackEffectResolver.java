@@ -212,9 +212,7 @@ public final class AttackEffectResolver {
         m.put(AttackEffectType.COIN_FLIP_PREVENT_DAMAGE_60_OR_LESS, this::handleCoinFlipPreventDamage60OrLess);
         m.put(AttackEffectType.QUIVER_DANCE, this::handleQuiverDance);
         m.put(AttackEffectType.DISABLE_ATTACK, this::handleDisableAttack);
-        // FR-TODO: move_energy requires attacker bench runtime access — deferred.
-        m.put(AttackEffectType.MOVE_ENERGY,
-                (amount, ctx) -> { });
+        m.put(AttackEffectType.MOVE_ENERGY, this::handleMoveEnergy);
         m.put(AttackEffectType.FORCE_SWITCH, this::handleForceSwitch);
         m.put(AttackEffectType.FORCE_SWITCH_OPPONENT, this::handleForceSwitchOpponent);
         m.put(AttackEffectType.BENCH_DAMAGE_ONE, this::handleBenchDamageOne);
@@ -533,6 +531,24 @@ public final class AttackEffectResolver {
                             if (attacks != null && !attacks.isEmpty()) {
                                 ctx.getDefenderStatusManager().setDisabledAttackName(attacks.get(0).name());
                             }
+    }
+
+    private void handleMoveEnergy(final int amount, final AttackContext ctx) {
+        final PlayerRuntime attackerRuntime = ctx.getAttackerRuntime();
+        if (attackerRuntime == null || attackerRuntime.getBench().getAll().isEmpty()) {
+            return;
+        }
+        final BattlePokemonState attacker = ctx.getAttacker();
+        final List<EnergyCard> attached = attacker.getAttachedEnergyCards();
+        if (attached == null || attached.isEmpty()) {
+            return;
+        }
+        final int count = Math.min(Math.max(1, amount), attached.size());
+        final BattlePokemonState target = attackerRuntime.getBench().getAll().get(0);
+        for (int i = 0; i < count; i++) {
+            target.attachEnergy(attached.get(i));
+        }
+        attacker.removeEnergies(count);
     }
 
     @SuppressWarnings(UNUSED_AMOUNT_PARAM) // amount unused by this effect; required by the BiConsumer<Integer, AttackContext> handler signature
