@@ -2,6 +2,11 @@ package ar.edu.utn.frc.tup.piii.services.deck;
 
 import ar.edu.utn.frc.tup.piii.dtos.deck.DeckCardRequestDTO;
 import ar.edu.utn.frc.tup.piii.dtos.deck.DeckCardResponseDTO;
+import ar.edu.utn.frc.tup.piii.engine.model.PokemonCard;
+import ar.edu.utn.frc.tup.piii.engine.model.PokemonType;
+import ar.edu.utn.frc.tup.piii.persistence.entity.CardEntity;
+import ar.edu.utn.frc.tup.piii.persistence.mapper.CardMapper;
+import ar.edu.utn.frc.tup.piii.persistence.repository.CardRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -10,6 +15,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class DeckAssistantServiceTest {
 
@@ -18,7 +24,22 @@ class DeckAssistantServiceTest {
     @BeforeEach
     void setUp() {
         DeckTemplateService templateService = mock(DeckTemplateService.class);
-        service = new DeckAssistantService(templateService, null, null);
+        CardRepository cardRepository = mock(CardRepository.class);
+        CardMapper cardMapper = mock(CardMapper.class);
+
+        CardEntity fireEntity = mock(CardEntity.class);
+        PokemonCard firePokemon = mock(PokemonCard.class);
+        when(firePokemon.getPokemonType()).thenReturn(PokemonType.FIRE);
+        when(cardRepository.findAllById(List.of("xy1-14"))).thenReturn(List.of(fireEntity));
+        when(cardMapper.map(fireEntity)).thenReturn(firePokemon);
+
+        CardEntity waterEntity = mock(CardEntity.class);
+        PokemonCard waterPokemon = mock(PokemonCard.class);
+        when(waterPokemon.getPokemonType()).thenReturn(PokemonType.WATER);
+        when(cardRepository.findAllById(List.of("xy1-35"))).thenReturn(List.of(waterEntity));
+        when(cardMapper.map(waterEntity)).thenReturn(waterPokemon);
+
+        service = new DeckAssistantService(templateService, cardRepository, cardMapper);
     }
 
     @Test
@@ -35,8 +56,16 @@ class DeckAssistantServiceTest {
         // uses the package-private seeded-Random constructor to assert the EXACT deck
         // composition rather than just aggregate properties (total count, "some Pokemon
         // exists") that a broken evolution-line generator could still satisfy by luck.
+        CardRepository cardRepository = mock(CardRepository.class);
+        CardMapper cardMapper = mock(CardMapper.class);
+        CardEntity entity = mock(CardEntity.class);
+        PokemonCard firePokemon = mock(PokemonCard.class);
+        when(firePokemon.getPokemonType()).thenReturn(PokemonType.FIRE);
+        when(cardRepository.findAllById(List.of("xy1-14"))).thenReturn(List.of(entity));
+        when(cardMapper.map(entity)).thenReturn(firePokemon);
+
         final DeckAssistantService seededService = new DeckAssistantService(
-                mock(DeckTemplateService.class), null, null, new java.util.Random(42));
+                mock(DeckTemplateService.class), cardRepository, cardMapper, new java.util.Random(42));
         List<DeckCardRequestDTO> currentCards = List.of(
                 new DeckCardRequestDTO("xy1-14", 4) // Charmander (signals the fire theme)
         );

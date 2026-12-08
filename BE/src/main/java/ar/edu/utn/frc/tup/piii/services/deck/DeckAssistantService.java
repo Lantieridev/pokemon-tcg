@@ -4,6 +4,7 @@ import ar.edu.utn.frc.tup.piii.dtos.deck.DeckCardRequestDTO;
 import ar.edu.utn.frc.tup.piii.dtos.deck.DeckCardResponseDTO;
 import ar.edu.utn.frc.tup.piii.dtos.deck.SmartDeckRequestDTO;
 import ar.edu.utn.frc.tup.piii.engine.model.Card;
+import ar.edu.utn.frc.tup.piii.engine.model.EnergyCard;
 import ar.edu.utn.frc.tup.piii.engine.model.EvolutionStage;
 import ar.edu.utn.frc.tup.piii.engine.model.PokemonCard;
 import ar.edu.utn.frc.tup.piii.engine.model.PokemonType;
@@ -20,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.stream.Collectors;
 
@@ -101,8 +103,8 @@ public class DeckAssistantService {
      */
     DeckAssistantService(DeckTemplateService templateService, CardRepository cardRepository, CardMapper cardMapper, Random random) {
         this.templateService = templateService;
-        this.cardRepository = cardRepository;
-        this.cardMapper = cardMapper;
+        this.cardRepository = Objects.requireNonNull(cardRepository, "cardRepository must not be null");
+        this.cardMapper = Objects.requireNonNull(cardMapper, "cardMapper must not be null");
         this.random = random;
     }
 
@@ -112,8 +114,8 @@ public class DeckAssistantService {
             return currentCards;
         }
 
-        boolean hasFire = hasCardOfType(currentCards, ar.edu.utn.frc.tup.piii.engine.model.PokemonType.FIRE);
-        boolean hasWater = hasCardOfType(currentCards, ar.edu.utn.frc.tup.piii.engine.model.PokemonType.WATER);
+        boolean hasFire = hasCardOfType(currentCards, PokemonType.FIRE);
+        boolean hasWater = hasCardOfType(currentCards, PokemonType.WATER);
 
         int missing = DECK_SIZE - currentSize;
 
@@ -138,12 +140,9 @@ public class DeckAssistantService {
     }
 
     private boolean hasCardOfType(List<DeckCardRequestDTO> currentCards,
-                                  ar.edu.utn.frc.tup.piii.engine.model.PokemonType targetType) {
+                                  PokemonType targetType) {
         if (currentCards.isEmpty()) {
             return false;
-        }
-        if (cardRepository == null || cardMapper == null) {
-            return hasLegacyCardOfType(currentCards, targetType);
         }
         List<String> cardIds = currentCards.stream()
                 .map(DeckCardRequestDTO::cardId)
@@ -154,22 +153,11 @@ public class DeckAssistantService {
                 .anyMatch(card -> matchesCardType(card, targetType));
     }
 
-    private boolean hasLegacyCardOfType(List<DeckCardRequestDTO> currentCards,
-                                        ar.edu.utn.frc.tup.piii.engine.model.PokemonType targetType) {
-        if (targetType == ar.edu.utn.frc.tup.piii.engine.model.PokemonType.FIRE) {
-            return currentCards.stream().anyMatch(c ->
-                    c.cardId().contains("xy1-14") || c.cardId().contains("xy1-15") || c.cardId().contains("xy1-16"));
-        }
-        return targetType == ar.edu.utn.frc.tup.piii.engine.model.PokemonType.WATER
-                && currentCards.stream().anyMatch(c ->
-                        c.cardId().contains("xy1-35") || c.cardId().contains("xy1-36"));
-    }
-
-    private boolean matchesCardType(Card card, ar.edu.utn.frc.tup.piii.engine.model.PokemonType targetType) {
+    private boolean matchesCardType(Card card, PokemonType targetType) {
         if (card instanceof PokemonCard pc) {
             return pc.getPokemonType() == targetType;
         }
-        return card instanceof ar.edu.utn.frc.tup.piii.engine.model.EnergyCard ec
+        return card instanceof EnergyCard ec
                 && ec.getEnergyType() == targetType;
     }
 
