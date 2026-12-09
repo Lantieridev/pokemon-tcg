@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -42,5 +43,8 @@ public class SpringDocConfigTest {
         Path specs = Paths.get("docs/api_doc");
         Files.createDirectories(specs);
         Files.writeString(specs.resolve("swagger.json"), responseBody);
+
+        assertTrue(responseBody.contains("/api/auth/"), "Legacy controller endpoints should be present in OpenAPI docs");
+        assertTrue(responseBody.contains("/api/store/"), "Vertical slice adapter.in.web endpoints should be present in OpenAPI docs");
     }
 }
