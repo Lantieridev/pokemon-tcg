@@ -283,6 +283,50 @@ class KnockoutManagerTest {
         assertEquals(1, prizes.get(0));
     }
 
+    @Test
+    void shouldAwardTwoPrizesForPokemonV() {
+        FakeBattlePokemonState p0 = koNamedState("Pikachu V", false);
+        FakeBattlePokemonState p1 = aliveState(MAX_HP_100, false);
+        KnockoutManager km = managerWith(p0, p1);
+
+        km.on(new PhaseEvent.PhaseExited(PLAYER_INDEX_0, new AttackPhase()));
+
+        assertEquals(2, prizes.get(0));
+    }
+
+    @Test
+    void shouldAwardTwoPrizesForPokemonVstar() {
+        FakeBattlePokemonState p0 = koNamedState("Arceus VSTAR", false);
+        FakeBattlePokemonState p1 = aliveState(MAX_HP_100, false);
+        KnockoutManager km = managerWith(p0, p1);
+
+        km.on(new PhaseEvent.PhaseExited(PLAYER_INDEX_0, new AttackPhase()));
+
+        assertEquals(2, prizes.get(0));
+    }
+
+    @Test
+    void shouldAwardTwoPrizesForModernEx() {
+        FakeBattlePokemonState p0 = koNamedState("Charizard ex", false);
+        FakeBattlePokemonState p1 = aliveState(MAX_HP_100, false);
+        KnockoutManager km = managerWith(p0, p1);
+
+        km.on(new PhaseEvent.PhaseExited(PLAYER_INDEX_0, new AttackPhase()));
+
+        assertEquals(2, prizes.get(0));
+    }
+
+    @Test
+    void shouldAwardThreePrizesForPokemonVmax() {
+        FakeBattlePokemonState p0 = koNamedState("Charizard VMAX", false);
+        FakeBattlePokemonState p1 = aliveState(MAX_HP_100, false);
+        KnockoutManager km = managerWith(p0, p1);
+
+        km.on(new PhaseEvent.PhaseExited(PLAYER_INDEX_0, new AttackPhase()));
+
+        assertEquals(3, prizes.get(0));
+    }
+
     // --- helpers ---
 
     private KnockoutManager managerWith(final FakeBattlePokemonState p0,
@@ -294,6 +338,18 @@ class KnockoutManagerTest {
     private FakeBattlePokemonState koState(final int maxHp, final boolean ex) {
         FakeBattlePokemonState state = new FakeBattlePokemonState(maxHp, PokemonType.FIRE, null, null, ex);
         state.addDamageCounters(DAMAGE_COUNTERS_10); // 100 >= maxHp (100 or 90)
+        return state;
+    }
+
+    private FakeBattlePokemonState koNamedState(final String name, final boolean ex) {
+        FakeBattlePokemonState state = new FakeBattlePokemonState(
+                MAX_HP_100, PokemonType.FIRE, null, null, ex) {
+            @Override
+            public String getName() {
+                return name;
+            }
+        };
+        state.addDamageCounters(DAMAGE_COUNTERS_10);
         return state;
     }
 

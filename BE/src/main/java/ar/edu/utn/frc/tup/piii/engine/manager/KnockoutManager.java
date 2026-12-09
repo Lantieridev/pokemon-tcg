@@ -11,6 +11,7 @@ import ar.edu.utn.frc.tup.piii.engine.model.BetweenTurnsPhase;
 import ar.edu.utn.frc.tup.piii.engine.model.DrawPhase;
 import ar.edu.utn.frc.tup.piii.engine.model.MainPhase;
 
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -30,8 +31,11 @@ public final class KnockoutManager implements PhaseListener {
     /** Number of prizes for knocking out a standard Pokémon. */
     private static final int STANDARD_PRIZES = 1;
 
-    /** Number of prizes for knocking out an EX Pokémon. */
+    /** Number of prizes for knocking out an EX/ex/V/VSTAR/GX Pokémon. */
     private static final int EX_PRIZES = 2;
+
+    /** Number of prizes for knocking out a VMAX or TAG TEAM GX Pokémon. */
+    private static final int VMAX_PRIZES = 3;
 
     /** Number of players on the battlefield. */
     private static final int PLAYER_COUNT = 2;
@@ -117,9 +121,20 @@ public final class KnockoutManager implements PhaseListener {
      * Returns the number of prizes the opponent takes for knocking out this Pokémon.
      *
      * @param state the knocked-out Pokémon
-     * @return 2 if EX, 1 otherwise
+     * @return 3 for VMAX / TAG TEAM, 2 for EX / ex / V / VSTAR / GX, 1 otherwise
      */
     private int prizesFor(final BattlePokemonState state) {
+        final String name = state.getName();
+        if (name != null) {
+            final String upper = name.toUpperCase(Locale.ROOT);
+            if (upper.endsWith(" VMAX") || upper.contains("TAG TEAM")) {
+                return VMAX_PRIZES;
+            }
+            if (upper.endsWith(" VSTAR") || upper.endsWith(" V")
+                    || upper.endsWith(" EX") || upper.endsWith(" GX")) {
+                return EX_PRIZES;
+            }
+        }
         return state.isEx() ? EX_PRIZES : STANDARD_PRIZES;
     }
 }
