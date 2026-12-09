@@ -1,7 +1,8 @@
 package ar.edu.utn.frc.tup.piii.controllers;
 
 import ar.edu.utn.frc.tup.piii.dtos.RankingDto;
-import ar.edu.utn.frc.tup.piii.services.RankingService;
+import ar.edu.utn.frc.tup.piii.ranking.adapter.in.web.RankingController;
+import ar.edu.utn.frc.tup.piii.ranking.application.port.in.GetGlobalRankingUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class RankingControllerTest {
 
     @Mock
-    private RankingService rankingService;
+    private GetGlobalRankingUseCase rankingService;
 
     private MockMvc mockMvc;
 
