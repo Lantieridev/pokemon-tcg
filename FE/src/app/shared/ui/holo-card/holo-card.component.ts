@@ -39,6 +39,8 @@ export class SigCardComponent {
   imports: [SigCardComponent, NgOptimizedImage],
   template: `
     <div class="holo"
+         role="img"
+         [attr.aria-label]="cardAriaLabel"
          [class.holo--float]="idleFloat"
          [class.holo--ex]="holoTier === 'ex'"
          [class.holo--fullart]="holoTier === 'fullart'"
@@ -52,10 +54,17 @@ export class SigCardComponent {
         } @else {
           <app-sig-card [w]="w" [type]="card?.type || fallbackType" [name]="card?.name || 'CHARIZARD'"></app-sig-card>
         }
-        <div class="holo__shine"></div>
-        <div class="holo__glitter"></div>
-        <div class="holo__glare"></div>
-        <div class="holo__glare2"></div>
+        @if (colorblindMode && typeSymbol) {
+          <span class="holo__type-badge"
+                aria-hidden="true"
+                style="position: absolute; top: 6px; right: 6px; z-index: 5; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,.78); color: #fff; font-family: Space Mono, monospace; font-size: 11px; font-weight: 700; letter-spacing: .04em; border: 1px solid rgba(255,255,255,.4);">
+            {{ typeSymbol }}
+          </span>
+        }
+        <div class="holo__shine" aria-hidden="true"></div>
+        <div class="holo__glitter" aria-hidden="true"></div>
+        <div class="holo__glare" aria-hidden="true"></div>
+        <div class="holo__glare2" aria-hidden="true"></div>
       </div>
     </div>
   `
@@ -66,6 +75,7 @@ export class HoloCardComponent {
   @Input() baseRot: number = 0;
   @Input() fallbackType: string = 'fire';
   @Input() idleFloat: boolean = true;
+  @Input() colorblindMode: boolean = false;
 
   @ViewChild('holoContainer') containerRef!: ElementRef;
   @ViewChild('holoRot') rotRef!: ElementRef;
@@ -121,6 +131,44 @@ export class HoloCardComponent {
     el.style.setProperty('--pointer-from-center', '0');
     el.style.setProperty('--pointer-from-left', '0.5');
     el.style.setProperty('--pointer-from-top', '0.5');
+  }
+
+  get cardAriaLabel(): string {
+    if (!this.card) return 'Pokémon Card';
+    const parts: string[] = [];
+    if (this.card.name) parts.push(this.card.name);
+    if (this.card.hp) parts.push(`HP ${this.card.hp}`);
+    const types = Array.isArray(this.card.types) && this.card.types.length
+      ? this.card.types.join(', ')
+      : this.card.type;
+    if (types) parts.push(types);
+    if (this.card.rarity) parts.push(this.card.rarity);
+    if (Array.isArray(this.card.attacks) && this.card.attacks.length) {
+      const atkText = this.card.attacks
+        .map((a: any) => a.name + (a.damage ? ` (${a.damage})` : ''))
+        .join(', ');
+      parts.push(`Attacks: ${atkText}`);
+    }
+    return parts.join(', ') || 'Pokémon Card';
+  }
+
+  get typeSymbol(): string {
+    const raw = (Array.isArray(this.card?.types) && this.card.types[0]) || this.card?.type || this.fallbackType;
+    const map: Record<string, string> = {
+      fire: 'F · FIRE',
+      water: 'W · WATER',
+      lightning: 'L · LIGHTNING',
+      grass: 'G · GRASS',
+      psychic: 'P · PSYCHIC',
+      fighting: 'T · FIGHTING',
+      darkness: 'D · DARK',
+      metal: 'M · METAL',
+      dragon: 'N · DRAGON',
+      colorless: 'C · COLORLESS',
+      fairy: 'Y · FAIRY'
+    };
+    const key = String(raw || '').toLowerCase();
+    return map[key] || (key ? key.slice(0, 1).toUpperCase() + ' · ' + key.toUpperCase() : '');
   }
 
   /** Classify the card into one of 4 tiers based on rarity/subtypes */
