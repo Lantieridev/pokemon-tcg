@@ -1,7 +1,7 @@
-package ar.edu.utn.frc.tup.piii.controllers;
+package ar.edu.utn.frc.tup.piii.history.adapter.in.web;
 
 import ar.edu.utn.frc.tup.piii.dtos.MatchHistoryDto;
-import ar.edu.utn.frc.tup.piii.services.HistoryService;
+import ar.edu.utn.frc.tup.piii.history.application.port.in.GetUserHistoryUseCase;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
 import org.springframework.http.ResponseEntity;
@@ -14,18 +14,35 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Objects;
 
+/**
+ * Inbound web adapter for user match history.
+ */
 @RestController
 @RequestMapping("/api/users/me/history")
 public class HistoryController {
 
     private static final int MIN_PAGE_SIZE = 1;
+    private static final int MAX_PAGE_SIZE = 50;
 
-    private final HistoryService historyService;
+    private final GetUserHistoryUseCase getUserHistoryUseCase;
 
-    public HistoryController(final HistoryService historyService) {
-        this.historyService = Objects.requireNonNull(historyService);
+    /**
+     * Creates a new HistoryController.
+     *
+     * @param getUserHistoryUseCase inbound query use case
+     */
+    public HistoryController(final GetUserHistoryUseCase getUserHistoryUseCase) {
+        this.getUserHistoryUseCase = Objects.requireNonNull(getUserHistoryUseCase);
     }
 
+    /**
+     * Returns a paginated slice of the authenticated user's match history.
+     *
+     * @param userDetails authenticated user
+     * @param page        zero-based page index
+     * @param size        page size (capped at 50)
+     * @return slice of match history entries
+     */
     @GetMapping
     public ResponseEntity<Slice<MatchHistoryDto>> getUserHistory(
             @AuthenticationPrincipal final UserDetails userDetails,
@@ -40,8 +57,8 @@ public class HistoryController {
         if (size < MIN_PAGE_SIZE) {
             throw new IllegalArgumentException("Page size must be greater than zero.");
         }
-        final int cappedSize = Math.min(size, 50);
-        final Slice<MatchHistoryDto> history = historyService.getUserMatchHistory(
+        final int cappedSize = Math.min(size, MAX_PAGE_SIZE);
+        final Slice<MatchHistoryDto> history = getUserHistoryUseCase.getUserMatchHistory(
                 userDetails.getUsername(), PageRequest.of(page, cappedSize));
         return ResponseEntity.ok(history);
     }

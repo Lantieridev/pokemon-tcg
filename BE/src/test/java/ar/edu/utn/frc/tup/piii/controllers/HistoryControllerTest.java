@@ -1,7 +1,8 @@
 package ar.edu.utn.frc.tup.piii.controllers;
 
 import ar.edu.utn.frc.tup.piii.dtos.MatchHistoryDto;
-import ar.edu.utn.frc.tup.piii.services.HistoryService;
+import ar.edu.utn.frc.tup.piii.history.adapter.in.web.HistoryController;
+import ar.edu.utn.frc.tup.piii.history.application.port.in.GetUserHistoryUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class HistoryControllerTest {
 
     @Mock
-    private HistoryService historyService;
+    private GetUserHistoryUseCase historyService;
 
     private MockMvc mockMvc;
     private UserDetails testUser;
