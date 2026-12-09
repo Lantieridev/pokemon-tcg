@@ -6,6 +6,8 @@ import ar.edu.utn.frc.tup.piii.dtos.ReplayEventDTO;
 import ar.edu.utn.frc.tup.piii.dtos.ReplayResponseDTO;
 import ar.edu.utn.frc.tup.piii.dtos.UserMatchHistoryDTO;
 import ar.edu.utn.frc.tup.piii.services.ChatService;
+import ar.edu.utn.frc.tup.piii.replay.adapter.in.web.ReplayController;
+import ar.edu.utn.frc.tup.piii.replay.application.port.in.ReplayQueryUseCase;
 import ar.edu.utn.frc.tup.piii.services.ReplayService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +41,7 @@ class ReplayControllerTest {
     private ChatService chatService;
 
     @Mock
-    private ReplayService replayService;
+    private ReplayQueryUseCase replayService;
 
     @Mock
     private MuteService muteService;
