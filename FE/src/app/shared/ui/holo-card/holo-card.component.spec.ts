@@ -216,3 +216,53 @@ describe('FloatCardComponent', () => {
     expect(component.loaded()).toBeTrue();
   });
 });
+
+describe('HoloCardComponent accessibility', () => {
+  let fixture: ComponentFixture<HoloCardComponent>;
+  let component: HoloCardComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [HoloCardComponent] }).compileComponents();
+    fixture = TestBed.createComponent(HoloCardComponent);
+    component = fixture.componentInstance;
+  });
+
+  it('sets role="img" and descriptive aria-label with name, type, hp, rarity, and attacks', () => {
+    component.card = {
+      name: 'Charizard',
+      hp: 180,
+      types: ['Fire'],
+      rarity: 'Rare Holo',
+      attacks: [{ name: 'Fire Spin', damage: '100' }]
+    };
+    fixture.detectChanges();
+
+    const container: HTMLElement = fixture.nativeElement.querySelector('.holo');
+    expect(container.getAttribute('role')).toBe('img');
+    const label = container.getAttribute('aria-label') || '';
+    expect(label).toContain('Charizard');
+    expect(label).toContain('HP 180');
+    expect(label).toContain('Fire');
+    expect(label).toContain('Rare Holo');
+    expect(label).toContain('Fire Spin (100)');
+  });
+
+  it('renders a colorblind-safe type badge when colorblindMode is true', () => {
+    component.card = { name: 'Blastoise', types: ['Water'] };
+    component.colorblindMode = true;
+    fixture.detectChanges();
+
+    const badge: HTMLElement | null = fixture.nativeElement.querySelector('.holo__type-badge');
+    expect(badge).not.toBeNull();
+    expect(badge?.textContent).toContain('W');
+  });
+
+  it('does not render colorblind-safe type badge when colorblindMode is false', () => {
+    component.card = { name: 'Blastoise', types: ['Water'] };
+    component.colorblindMode = false;
+    fixture.detectChanges();
+
+    const badge: HTMLElement | null = fixture.nativeElement.querySelector('.holo__type-badge');
+    expect(badge).toBeNull();
+  });
+});
