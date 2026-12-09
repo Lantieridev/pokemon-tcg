@@ -7,6 +7,7 @@ import org.springframework.data.domain.Slice;
 /**
  * Inbound query port for retrieving global player rankings.
  */
+@FunctionalInterface
 public interface GetGlobalRankingUseCase {
 
     /**
