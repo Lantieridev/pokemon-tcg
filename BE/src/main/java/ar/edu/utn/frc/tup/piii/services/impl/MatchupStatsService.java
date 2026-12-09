@@ -44,7 +44,10 @@ public class MatchupStatsService {
         if (dominantByUser.isEmpty()) {
             return List.of();
         }
+        return toSortedDtos(aggregateMatches(dominantByUser));
+    }
 
+    private Map<String, long[]> aggregateMatches(final Map<Long, String> dominantByUser) {
         final Map<String, long[]> counts = new HashMap<>();
         for (final MatchEntity match : matchRepository.findAll()) {
             if (match.getPlayer1() == null || match.getPlayer2() == null || match.getWinner() == null) {
@@ -59,7 +62,10 @@ public class MatchupStatsService {
             recordOutcome(counts, p1Type, p2Type, p1Won);
             recordOutcome(counts, p2Type, p1Type, !p1Won);
         }
+        return counts;
+    }
 
+    private static List<MatchupStatDTO> toSortedDtos(final Map<String, long[]> counts) {
         final List<MatchupStatDTO> result = new ArrayList<>();
         for (final Map.Entry<String, long[]> entry : counts.entrySet()) {
             final String[] parts = entry.getKey().split("\\|", 2);
