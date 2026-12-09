@@ -11,6 +11,7 @@ import ar.edu.utn.frc.tup.piii.engine.model.BetweenTurnsPhase;
 import ar.edu.utn.frc.tup.piii.engine.model.DrawPhase;
 import ar.edu.utn.frc.tup.piii.engine.model.MainPhase;
 
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -125,7 +126,7 @@ public final class KnockoutManager implements PhaseListener {
     private int prizesFor(final BattlePokemonState state) {
         final String name = state.getName();
         if (name != null) {
-            final String upper = name.toUpperCase();
+            final String upper = name.toUpperCase(Locale.ROOT);
             if (upper.endsWith(" VMAX") || upper.contains("TAG TEAM")) {
                 return VMAX_PRIZES;
             }
