@@ -72,10 +72,43 @@ class DeckValidatorTest {
         assertInstanceOf(ValidationResult.Valid.class, validator.validate(deck));
     }
 
+    @Test
+    void shouldAllowStandardLegalCardsInStandardFormat() {
+        final List<Card> deck = List.of(
+                pokemon("sv1-1", "Pikachu"),
+                energy("Fire Energy")
+        );
+        assertInstanceOf(ValidationResult.Valid.class, validator.validate(deck, DeckFormat.STANDARD));
+    }
+
+    @Test
+    void shouldRejectNonStandardCardInStandardFormat() {
+        final List<Card> deck = List.of(
+                pokemon("xy1-1", "Venusaur-EX"),
+                energy("Fire Energy")
+        );
+        final ValidationResult result = validator.validate(deck, DeckFormat.STANDARD);
+        final ValidationResult.Invalid invalid = assertInstanceOf(ValidationResult.Invalid.class, result);
+        assertEquals("illegal_for_format", invalid.reason());
+    }
+
+    @Test
+    void shouldAllowXyCardInExpandedFormat() {
+        final List<Card> deck = List.of(
+                pokemon("xy1-1", "Venusaur-EX"),
+                energy("Fire Energy")
+        );
+        assertInstanceOf(ValidationResult.Valid.class, validator.validate(deck, DeckFormat.EXPANDED));
+    }
+
     // --- helpers ---
 
     private static Card pokemon(final String name) {
-        return new PokemonCard.Builder("fake-id", name, 60, PokemonType.COLORLESS).build();
+        return pokemon("fake-id", name);
+    }
+
+    private static Card pokemon(final String id, final String name) {
+        return new PokemonCard.Builder(id, name, 60, PokemonType.COLORLESS).build();
     }
 
     private static Card trainer(final String name, final TrainerType type, final boolean aceSpec) {
