@@ -1,12 +1,12 @@
-package ar.edu.utn.frc.tup.piii.controllers;
+package ar.edu.utn.frc.tup.piii.replay.adapter.in.web;
 
 import ar.edu.utn.frc.tup.piii.dtos.ChatMessageResponse;
 import ar.edu.utn.frc.tup.piii.dtos.ChatReportRequest;
 import ar.edu.utn.frc.tup.piii.dtos.ReplayResponseDTO;
 import ar.edu.utn.frc.tup.piii.dtos.UserMatchHistoryDTO;
+import ar.edu.utn.frc.tup.piii.replay.application.port.in.ReplayQueryUseCase;
 import ar.edu.utn.frc.tup.piii.services.ChatService;
 import ar.edu.utn.frc.tup.piii.services.MuteService;
-import ar.edu.utn.frc.tup.piii.services.ReplayService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,10 +28,10 @@ import java.util.Set;
 public class ReplayController {
 
     private final ChatService chatService;
-    private final ReplayService replayService;
+    private final ReplayQueryUseCase replayService;
     private final MuteService muteService;
 
-    public ReplayController(final ChatService chatService, final ReplayService replayService, final MuteService muteService) {
+    public ReplayController(final ChatService chatService, final ReplayQueryUseCase replayService, final MuteService muteService) {
         this.chatService = Objects.requireNonNull(chatService, "chatService must not be null");
         this.replayService = Objects.requireNonNull(replayService, "replayService must not be null");
         this.muteService = Objects.requireNonNull(muteService, "muteService must not be null");
