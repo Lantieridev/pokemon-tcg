@@ -5,3 +5,4 @@ sh "$(git rev-parse --show-toplevel)/.githooks/secrets.sh"
 cd "$(git rev-parse --show-toplevel)"
 changed=$(git diff --cached --name-only)
 if echo "$changed" | grep -q '^BE/' && command -v mvn >/dev/null; then (cd BE && mvn -q -B -DskipTests compile); fi
+if echo "$changed" | grep -q '^FE/' && [ -d FE/node_modules ]; then (cd FE && npx --no-install tsc --noEmit -p tsconfig.app.json); fi
