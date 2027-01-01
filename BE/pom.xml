@@ -21,7 +21,7 @@
         <springdoc-openapi.version>2.2.0</springdoc-openapi.version>
         <modelmapper.version>3.2.8</modelmapper.version>
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
-        <pmdVersion>7.26.0</pmdVersion>
+        <pmdVersion>7.31.0</pmdVersion>
     </properties>
 
     <dependencies>
@@ -247,7 +247,7 @@
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.15</version>
+                <version>0.8.16</version>
                 <executions>
                     <execution>
                         <id>jacoco-prepare-agent</id>
