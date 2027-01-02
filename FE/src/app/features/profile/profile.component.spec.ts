@@ -203,10 +203,10 @@ describe('ProfileComponent', () => {
     beforeEach(() => {
       fixture.detectChanges();
       const packCollection = [
-        { cardId: 'a', rarity: 'RARA', isFoil: false },
-        { cardId: 'b', rarity: 'RARA', isFoil: true },
-        { cardId: 'c', rarity: 'RARA', isFoil: false },
-        { cardId: 'd', rarity: 'COMUN', isFoil: false },
+        { cardId: 'a', rarity: 'RARA', foil: false },
+        { cardId: 'b', rarity: 'RARA', foil: true },
+        { cardId: 'c', rarity: 'RARA', foil: false },
+        { cardId: 'd', rarity: 'COMUN', foil: false },
       ];
       flushInit({ packCollection });
       component.setCollectionFilter('RARA');
@@ -228,8 +228,18 @@ describe('ProfileComponent', () => {
       expect(filtered[0].cardId).toBe('b');
     });
 
+    it('marks only the foil card as foil on screen', () => {
+      const tabs = Array.from(fixture.nativeElement.querySelectorAll('.tab-btn') as NodeListOf<HTMLButtonElement>);
+      tabs.find((tab) => tab.textContent?.includes('Mi Colección'))!.click();
+      fixture.detectChanges();
+
+      const cards = fixture.nativeElement.querySelectorAll('.collection-card');
+      const foilFlags = Array.from(cards as NodeListOf<Element>).map((card) => card.classList.contains('is-foil'));
+      expect(foilFlags).toEqual([true, false, false]);
+    });
+
     it('paginates the filtered collection in pages of 8', () => {
-      const bigCollection = Array.from({ length: 20 }, (_, i) => ({ cardId: `c${i}`, rarity: 'RARA', isFoil: false }));
+      const bigCollection = Array.from({ length: 20 }, (_, i) => ({ cardId: `c${i}`, rarity: 'RARA', foil: false }));
       component.profileData = { ...component.profileData, packCollection: bigCollection } as any;
 
       expect(component.getTotalCollectionPages()).toBe(3);

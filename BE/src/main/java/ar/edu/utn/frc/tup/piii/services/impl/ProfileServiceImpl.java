@@ -517,7 +517,7 @@ public class ProfileServiceImpl implements ProfileService {
             packCollection.add(UserProfileResponseDTO.CollectedCardDTO.builder()
                     .cardId(invEntity.getCardId())
                     .cardName(cardName)
-                    .isFoil(Boolean.TRUE.equals(invEntity.getIsFoil()))
+                    .foil(Boolean.TRUE.equals(invEntity.getIsFoil()))
                     .rarity(rarity)
                     .build());
         }
