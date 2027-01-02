@@ -209,11 +209,11 @@ import { HoloCardComponent } from '../../shared/ui/holo-card/holo-card.component
                     </div>
 
                     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px;">
-                      @for (card of getPaginatedCollection(); track card.cardId + (card.isFoil || card.foil) + $index) {
-                        <div class="collection-card" [class.is-foil]="card.isFoil || card.foil" [attr.data-rarity]="card.rarity" style="cursor: pointer;" (click)="zoomCard(card)">
+                      @for (card of getPaginatedCollection(); track card.cardId + card.foil + $index) {
+                        <div class="collection-card" [class.is-foil]="card.foil" [attr.data-rarity]="card.rarity" style="cursor: pointer;" (click)="zoomCard(card)">
                            <div class="collection-card-inner">
                               <img [src]="getCardImageById(card.cardId)" [alt]="card.cardName" style="width: 100%; display: block; border-radius: 6px;" />
-                              @if (card.isFoil || card.foil) {
+                              @if (card.foil) {
                                 <div class="foil-overlay" style="position: absolute; inset: 0; background: linear-gradient(125deg, transparent 20%, rgba(255,255,255,0.4) 40%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0.4) 60%, transparent 80%); background-size: 200% 200%; mix-blend-mode: color-dodge; animation: foilShine 3s infinite linear; pointer-events: none; border-radius: 6px;"></div>
                                 <div style="position: absolute; top: 4px; right: 4px; background: linear-gradient(135deg, #ffce32, #ff9800); color: #fff; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; border: 1px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.5);">✨ FOIL</div>
                               }
@@ -1891,8 +1891,8 @@ export class ProfileComponent implements OnInit {
     if (!this.profileData?.packCollection) return [];
     let filtered = this.profileData.packCollection.filter(c => c.rarity === this.collectionFilter);
     return filtered.sort((a, b) => {
-      const aFoil = a.isFoil || a.foil;
-      const bFoil = b.isFoil || b.foil;
+      const aFoil = a.foil;
+      const bFoil = b.foil;
       if (aFoil && !bFoil) return -1;
       if (!aFoil && bFoil) return 1;
       return 0;

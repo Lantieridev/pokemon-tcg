@@ -51,7 +51,7 @@ public class UserProfileResponseDTO {
     public static class CollectedCardDTO {
         private String cardId;
         private String cardName;
-        private boolean isFoil;
+        private boolean foil;
         private String rarity;
     }
 

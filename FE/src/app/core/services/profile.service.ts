@@ -67,8 +67,7 @@ export interface UserProfileResponseDTO {
   packCollection: {
     cardId: string;
     cardName: string;
-    isFoil?: boolean;
-    foil?: boolean;
+    foil: boolean;
     rarity: string;
   }[];
   showcasedDeck: {
